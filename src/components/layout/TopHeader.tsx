@@ -2,15 +2,16 @@
 
 import { Suspense } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { getOpportunityById } from "@/lib/opportunities";
 import { getBreadcrumbs } from "@/lib/navigation";
 import { Breadcrumbs } from "./Breadcrumbs";
 import { useSidebar } from "./SidebarProvider";
+import { useOpportunities } from "@/contexts/OpportunitiesContext";
 
 function TopHeaderContent() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const { collapsed, toggle } = useSidebar();
+  const { isMobile, toggle } = useSidebar();
+  const { getOpportunityById } = useOpportunities();
   const selectedId = searchParams.get("id");
   const opportunity = selectedId ? getOpportunityById(selectedId) : undefined;
   const opportunityTitle = opportunity
@@ -20,22 +21,24 @@ function TopHeaderContent() {
   const segments = getBreadcrumbs(pathname, opportunityTitle);
 
   return (
-    <header className="flex h-12 shrink-0 items-center justify-between border-b border-border bg-background px-4 sm:px-6">
-      <div className="flex min-w-0 items-center gap-3">
+    <header
+      className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-border bg-background px-3 sm:px-6"
+      style={{ paddingTop: "env(safe-area-inset-top)" }}
+    >
+      <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
         <button
           type="button"
           onClick={toggle}
-          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-          aria-expanded={!collapsed}
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted transition-colors duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-surface-muted hover:text-foreground"
+          aria-label={isMobile ? "Open navigation menu" : "Toggle sidebar"}
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-muted transition-colors duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-surface-muted hover:text-foreground md:h-8 md:w-8"
         >
-          <PanelToggleIcon />
+          {isMobile ? <MenuIcon /> : <PanelToggleIcon />}
         </button>
-        <Breadcrumbs segments={segments} />
+        <Breadcrumbs segments={segments} compact={isMobile} />
       </div>
 
-      <div className="flex items-center gap-2">
-        <div className="relative hidden sm:block">
+      <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+        <div className="relative hidden lg:block">
           <SearchIcon className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
           <input
             type="search"
@@ -43,15 +46,18 @@ function TopHeaderContent() {
             className="h-8 w-52 rounded-lg border border-border bg-surface-muted/50 pl-8 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-foreground/30 focus:outline-none focus:ring-1 focus:ring-foreground/20"
           />
         </div>
-        <HeaderIconButton label="Notifications">
+        <HeaderIconButton label="Search" className="lg:hidden">
+          <SearchIcon />
+        </HeaderIconButton>
+        <HeaderIconButton label="Notifications" className="hidden sm:flex">
           <BellIcon />
         </HeaderIconButton>
-        <HeaderIconButton label="Help">
+        <HeaderIconButton label="Help" className="hidden md:flex">
           <HelpIcon />
         </HeaderIconButton>
         <button
           type="button"
-          className="ml-1 flex h-7 w-7 items-center justify-center rounded-full bg-primary text-xs font-medium text-primary-foreground"
+          className="ml-0.5 flex h-8 w-8 items-center justify-center rounded-full bg-primary text-xs font-medium text-primary-foreground sm:ml-1"
           aria-label="Account"
         >
           U
@@ -65,7 +71,7 @@ export function TopHeader() {
   return (
     <Suspense
       fallback={
-        <header className="flex h-12 shrink-0 items-center border-b border-border bg-background px-6">
+        <header className="flex h-12 shrink-0 items-center border-b border-border bg-background px-4 sm:px-6">
           <div className="h-4 w-32 animate-pulse rounded bg-surface-muted" />
         </header>
       }
@@ -78,24 +84,39 @@ export function TopHeader() {
 function HeaderIconButton({
   label,
   children,
+  className = "",
 }: {
   label: string;
   children: React.ReactNode;
+  className?: string;
 }) {
   return (
     <button
       type="button"
       aria-label={label}
-      className="flex h-8 w-8 items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface-muted hover:text-foreground"
+      className={`flex h-10 w-10 items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface-muted hover:text-foreground sm:h-8 sm:w-8 ${className}`}
     >
       {children}
     </button>
   );
 }
 
+function MenuIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden>
+      <path
+        d="M3 5h12M3 9h12M3 13h12"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 function SearchIcon({ className }: { className?: string }) {
   return (
-    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" className={className} aria-hidden>
+    <svg width="16" height="16" viewBox="0 0 14 14" fill="none" className={className} aria-hidden>
       <circle cx="6" cy="6" r="4" stroke="currentColor" strokeWidth="1.2" />
       <path d="M9.5 9.5L12 12" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
     </svg>
@@ -143,11 +164,7 @@ function PanelToggleIcon() {
         stroke="currentColor"
         strokeWidth="1.2"
       />
-      <path
-        d="M6 3.5v9"
-        stroke="currentColor"
-        strokeWidth="1.2"
-      />
+      <path d="M6 3.5v9" stroke="currentColor" strokeWidth="1.2" />
     </svg>
   );
 }

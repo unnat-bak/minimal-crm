@@ -1,26 +1,61 @@
 @import "tailwindcss";
 
-:root {
+/* Light — clean black & white */
+:root,
+[data-theme="light"] {
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #0a0a0a;
   --border: #e5e5e5;
-  --muted: #737373;
-  --muted-foreground: #a3a3a3;
-  --primary: #262626;
-  --primary-foreground: #fafafa;
-  --primary-hover: #171717;
-  --surface-muted: #fafafa;
-  --status-delayed-bg: #fff7ed;
-  --status-delayed-text: #ea580c;
-  --status-in-progress-bg: #eff6ff;
-  --status-in-progress-text: #2563eb;
-  --status-negotiation-bg: #f5f3ff;
-  --status-negotiation-text: #7c3aed;
-  --status-won-bg: #f0fdf4;
-  --status-won-text: #16a34a;
-  --status-lost-bg: #f5f5f5;
+  --muted: #525252;
+  --muted-foreground: #737373;
+  --primary: #171717;
+  --primary-foreground: #ffffff;
+  --primary-hover: #000000;
+  --surface-muted: #f5f5f5;
+  --overlay: rgb(0 0 0 / 0.2);
+  --status-delayed-bg: #f5f5f5;
+  --status-delayed-text: #404040;
+  --status-in-progress-bg: #eeeeee;
+  --status-in-progress-text: #262626;
+  --status-negotiation-bg: #e5e5e5;
+  --status-negotiation-text: #171717;
+  --status-won-bg: #d4d4d4;
+  --status-won-text: #0a0a0a;
+  --status-lost-bg: #fafafa;
   --status-lost-text: #737373;
+  --activity-task-bg: #f5f5f5;
+  --activity-task-text: #404040;
+  --error-text: #525252;
   --radius: 8px;
+  color-scheme: light;
+}
+
+/* Dark — grayscale */
+[data-theme="dark"] {
+  --background: #0a0a0a;
+  --foreground: #fafafa;
+  --border: #262626;
+  --muted: #a3a3a3;
+  --muted-foreground: #737373;
+  --primary: #fafafa;
+  --primary-foreground: #0a0a0a;
+  --primary-hover: #e5e5e5;
+  --surface-muted: #171717;
+  --overlay: rgb(0 0 0 / 0.5);
+  --status-delayed-bg: #1f1f1f;
+  --status-delayed-text: #d4d4d4;
+  --status-in-progress-bg: #262626;
+  --status-in-progress-text: #e5e5e5;
+  --status-negotiation-bg: #2e2e2e;
+  --status-negotiation-text: #f5f5f5;
+  --status-won-bg: #333333;
+  --status-won-text: #ffffff;
+  --status-lost-bg: #141414;
+  --status-lost-text: #737373;
+  --activity-task-bg: #1f1f1f;
+  --activity-task-text: #d4d4d4;
+  --error-text: #a3a3a3;
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -40,6 +75,12 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-inter), system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+a {
+  touch-action: manipulation;
 }
 
 * {

@@ -1,9 +1,10 @@
 import { PageHeader } from "@/components/layout/PageHeader";
 import { PlaceholderContent } from "@/components/layout/PlaceholderContent";
+import { pagePadding } from "@/lib/layout";
 
 export default function ContactsPage() {
   return (
-    <main className="px-6 py-8">
+    <main className={pagePadding}>
       <PageHeader
         title="Contacts"
         description="People associated with your accounts and deals."

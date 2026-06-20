@@ -4,10 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import { Sheet } from "@/components/ui/Sheet";
 import type { Opportunity, OpportunityTab } from "@/lib/types";
 import { ActivityTimeline } from "./ActivityTimeline";
+import { OpportunityDescriptionTab } from "./OpportunityDescriptionTab";
 import { OpportunityHeader } from "./OpportunityHeader";
 import { OpportunityProperties } from "./OpportunityProperties";
 import {
-  DescriptionsPlaceholder,
   OpportunityTabs,
   TasksPlaceholder,
 } from "./OpportunityTabs";
@@ -103,7 +103,9 @@ export function OpportunityDetailPanel({
             </div>
           )}
           {activeTab === "tasks" && <TasksPlaceholder />}
-          {activeTab === "descriptions" && <DescriptionsPlaceholder />}
+          {activeTab === "descriptions" && (
+            <OpportunityDescriptionTab opportunity={opportunity} />
+          )}
         </OpportunityTabs>
       </div>
     </Sheet>

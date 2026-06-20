@@ -1,9 +1,10 @@
 import { PageHeader } from "@/components/layout/PageHeader";
 import { PlaceholderContent } from "@/components/layout/PlaceholderContent";
+import { pagePadding } from "@/lib/layout";
 
 export default function ActivitiesPage() {
   return (
-    <main className="px-6 py-8">
+    <main className={pagePadding}>
       <PageHeader
         title="Activities"
         description="Meetings, calls, and tasks across all records."

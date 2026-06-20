@@ -26,11 +26,11 @@ export function ActivityTimeline({ activities }: ActivityTimelineProps) {
 
 function ActivityItem({ activity }: { activity: ActivityEntry }) {
   return (
-    <div className="flex gap-3">
-      <span className="w-16 shrink-0 pt-0.5 text-xs text-muted-foreground">
+    <div className="flex flex-col gap-2 sm:flex-row sm:gap-3">
+      <span className="w-auto shrink-0 pt-0.5 text-xs text-muted-foreground sm:w-16">
         {formatTime(activity.timestamp)}
       </span>
-      <div className="flex gap-3">
+      <div className="flex min-w-0 flex-1 gap-3">
         <ActivityIcon type={activity.type} />
         <div className="min-w-0 flex-1 space-y-2">
           <ActivityContent activity={activity} />
@@ -44,47 +44,58 @@ function ActivityItem({ activity }: { activity: ActivityEntry }) {
 }
 
 function ActivityIcon({ type }: { type: ActivityEntry["type"] }) {
-  if (type === "meeting") {
-    return (
-      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface-muted text-foreground">
-        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden>
-          <path
-            d="M7 3v8M3 7h8"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-          />
-        </svg>
-      </div>
-    );
+  switch (type) {
+    case "meeting":
+      return (
+        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface-muted text-foreground">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden>
+            <path
+              d="M7 3v8M3 7h8"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+            />
+          </svg>
+        </div>
+      );
+    case "task_assigned":
+      return (
+        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--activity-task-bg)] text-[var(--activity-task-text)]">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden>
+            <rect
+              x="3"
+              y="2"
+              width="8"
+              height="10"
+              rx="1"
+              stroke="currentColor"
+              strokeWidth="1.2"
+            />
+            <path d="M5 5h4M5 7.5h4" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+          </svg>
+        </div>
+      );
+    case "status_change":
+      return (
+        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--status-in-progress-bg)] text-[var(--status-in-progress-text)]">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden>
+            <circle cx="7" cy="7" r="4" stroke="currentColor" strokeWidth="1.2" strokeDasharray="2 2" />
+          </svg>
+        </div>
+      );
+    case "note":
+      return (
+        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface-muted text-muted">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden>
+            <path d="M4 4h6M4 7h6M4 10h4" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+          </svg>
+        </div>
+      );
+    default: {
+      const _exhaustive: never = type;
+      return _exhaustive;
+    }
   }
-
-  if (type === "task_assigned") {
-    return (
-      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-violet-50 text-violet-600">
-        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden>
-          <rect
-            x="3"
-            y="2"
-            width="8"
-            height="10"
-            rx="1"
-            stroke="currentColor"
-            strokeWidth="1.2"
-          />
-          <path d="M5 5h4M5 7.5h4" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
-        </svg>
-      </div>
-    );
-  }
-
-  return (
-    <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface-muted text-muted">
-      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden>
-        <circle cx="7" cy="7" r="4" stroke="currentColor" strokeWidth="1.2" />
-      </svg>
-    </div>
-  );
 }
 
 function ActivityContent({ activity }: { activity: ActivityEntry }) {

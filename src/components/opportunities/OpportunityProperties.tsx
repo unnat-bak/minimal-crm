@@ -1,7 +1,24 @@
-import { formatDueDate } from "@/lib/format";
-import type { Opportunity } from "@/lib/types";
+"use client";
+
+import { useState } from "react";
+import { useOpportunities } from "@/contexts/OpportunitiesContext";
+import { formatDueDate, toDateInputValue } from "@/lib/format";
+import { opportunityStatuses } from "@/lib/create-opportunity";
+import type { Opportunity, OpportunityStatus } from "@/lib/types";
 import { AssigneeChip } from "./chips/AssigneeChip";
 import { StatusPill } from "./chips/StatusPill";
+import {
+  CalendarIcon,
+  PaperclipIcon,
+  PersonIcon,
+  PropertyInput,
+  PropertyRow,
+  PropertyTextarea,
+  StatusIcon,
+  useAutoFocus,
+} from "./PropertyRow";
+
+type EditingField = "status" | "assignee" | "dueDate" | "description" | null;
 
 interface OpportunityPropertiesProps {
   opportunity: Opportunity;
@@ -10,109 +27,277 @@ interface OpportunityPropertiesProps {
 export function OpportunityProperties({
   opportunity,
 }: OpportunityPropertiesProps) {
+  const { updateOpportunity, teamMembers } = useOpportunities();
+  const [editing, setEditing] = useState<EditingField>(null);
+
+  function save(input: Parameters<typeof updateOpportunity>[1]) {
+    updateOpportunity(opportunity.id, input);
+  }
+
   return (
     <div className="space-y-0">
-      <PropertyRow icon={<StatusIcon />} label="Status">
-        <StatusPill status={opportunity.status} />
+      <PropertyRow
+        icon={<StatusIcon />}
+        label="Status"
+        onClick={() => setEditing("status")}
+        isEditing={editing === "status"}
+      >
+        {editing === "status" ? (
+          <StatusEditor
+            value={opportunity.status}
+            onChange={(status) => {
+              save({ status });
+              setEditing(null);
+            }}
+            onClose={() => setEditing(null)}
+          />
+        ) : (
+          <StatusPill status={opportunity.status} />
+        )}
       </PropertyRow>
-      <PropertyRow icon={<PersonIcon />} label="Assignee">
-        <div className="flex flex-wrap gap-1.5">
-          {opportunity.assignees.map((person) => (
-            <AssigneeChip key={person.id} person={person} />
-          ))}
-        </div>
+
+      <PropertyRow
+        icon={<PersonIcon />}
+        label="Assignee"
+        onClick={() => setEditing("assignee")}
+        isEditing={editing === "assignee"}
+      >
+        {editing === "assignee" ? (
+          <AssigneeEditor
+            selectedIds={opportunity.assignees.map((p) => p.id)}
+            teamMembers={teamMembers}
+            onChange={(assigneeIds) => save({ assigneeIds })}
+            onClose={() => setEditing(null)}
+          />
+        ) : opportunity.assignees.length > 0 ? (
+          <div className="flex flex-wrap gap-1.5 px-1 py-0.5">
+            {opportunity.assignees.map((person) => (
+              <AssigneeChip key={person.id} person={person} />
+            ))}
+          </div>
+        ) : (
+          <span className="px-1 py-0.5 text-muted-foreground">Empty..</span>
+        )}
       </PropertyRow>
-      <PropertyRow icon={<CalendarIcon />} label="Due date">
-        <span
-          className={
-            opportunity.dueDate ? "text-foreground" : "text-muted-foreground"
-          }
-        >
-          {formatDueDate(opportunity.dueDate)}
-        </span>
+
+      <PropertyRow
+        icon={<CalendarIcon />}
+        label="Due date"
+        onClick={() => setEditing("dueDate")}
+        isEditing={editing === "dueDate"}
+      >
+        {editing === "dueDate" ? (
+          <DueDateEditor
+            value={opportunity.dueDate}
+            onSave={(dueDate) => {
+              save({ dueDate });
+              setEditing(null);
+            }}
+            onClose={() => setEditing(null)}
+          />
+        ) : (
+          <span
+            className={`px-1 py-0.5 ${
+              opportunity.dueDate ? "text-foreground" : "text-muted-foreground"
+            }`}
+          >
+            {formatDueDate(opportunity.dueDate)}
+          </span>
+        )}
       </PropertyRow>
-      <PropertyRow icon={<PaperclipIcon />} label="Description">
-        <span className="text-foreground">{opportunity.description}</span>
+
+      <PropertyRow
+        icon={<PaperclipIcon />}
+        label="Description"
+        onClick={() => setEditing("description")}
+        isEditing={editing === "description"}
+      >
+        {editing === "description" ? (
+          <DescriptionEditor
+            value={opportunity.description}
+            onSave={(description) => {
+              save({ description });
+              setEditing(null);
+            }}
+            onClose={() => setEditing(null)}
+          />
+        ) : (
+          <span className="block px-1 py-0.5 text-foreground">
+            {opportunity.description || (
+              <span className="text-muted-foreground">Empty..</span>
+            )}
+          </span>
+        )}
       </PropertyRow>
     </div>
   );
 }
 
-function PropertyRow({
-  icon,
-  label,
-  children,
+function StatusEditor({
+  value,
+  onChange,
+  onClose,
 }: {
-  icon: React.ReactNode;
-  label: string;
-  children: React.ReactNode;
+  value: OpportunityStatus;
+  onChange: (status: OpportunityStatus) => void;
+  onClose: () => void;
 }) {
+  const selectRef = useAutoFocus<HTMLSelectElement>();
+
   return (
-    <div className="flex min-h-[36px] items-start gap-3 border-b border-border py-2.5 last:border-b-0">
-      <div className="flex w-[140px] shrink-0 items-center gap-2 text-sm text-muted">
-        <span className="text-muted-foreground">{icon}</span>
-        {label}
+    <select
+      ref={selectRef}
+      value={value}
+      onChange={(e) => onChange(e.target.value as OpportunityStatus)}
+      onBlur={onClose}
+      className="w-full max-w-xs rounded-md border border-border bg-background px-2 py-1 text-sm text-foreground focus:border-foreground/30 focus:outline-none focus:ring-1 focus:ring-foreground/20"
+    >
+      {opportunityStatuses.map((status) => (
+        <option key={status} value={status}>
+          {status}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+function AssigneeEditor({
+  selectedIds,
+  teamMembers,
+  onChange,
+  onClose,
+}: {
+  selectedIds: string[];
+  teamMembers: { id: string; name: string; avatarUrl: string }[];
+  onChange: (ids: string[]) => void;
+  onClose: () => void;
+}) {
+  const [draft, setDraft] = useState(selectedIds);
+
+  function toggle(id: string) {
+    const next = draft.includes(id)
+      ? draft.filter((item) => item !== id)
+      : [...draft, id];
+    setDraft(next);
+    onChange(next);
+  }
+
+  return (
+    <div className="space-y-2 px-1 py-0.5" onBlur={onClose}>
+      <div className="flex flex-wrap gap-1.5">
+        {teamMembers.map((person) => {
+          const selected = draft.includes(person.id);
+          return (
+            <button
+              key={person.id}
+              type="button"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => toggle(person.id)}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-1 text-xs transition-colors duration-150 ${
+                selected
+                  ? "border-foreground bg-foreground text-background"
+                  : "border-border bg-background text-foreground hover:bg-surface-muted"
+              }`}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={person.avatarUrl}
+                alt=""
+                className="h-4 w-4 rounded-full"
+              />
+              {person.name}
+            </button>
+          );
+        })}
       </div>
-      <div className="flex-1 text-sm">{children}</div>
+      <button
+        type="button"
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={onClose}
+        className="text-xs text-muted hover:text-foreground"
+      >
+        Done
+      </button>
     </div>
   );
 }
 
-function StatusIcon() {
+function DueDateEditor({
+  value,
+  onSave,
+  onClose,
+}: {
+  value: Date | null;
+  onSave: (dueDate: string | null) => void;
+  onClose: () => void;
+}) {
+  const inputRef = useAutoFocus<HTMLInputElement>();
+
   return (
-    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden>
-      <circle
-        cx="7"
-        cy="7"
-        r="5"
-        stroke="currentColor"
-        strokeWidth="1.2"
-        strokeDasharray="2 2"
+    <div className="flex items-center gap-2 px-1 py-0.5">
+      <PropertyInput
+        ref={inputRef}
+        type="date"
+        defaultValue={toDateInputValue(value)}
+        onBlur={(e) => {
+          onSave(e.target.value || null);
+          onClose();
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            onSave((e.target as HTMLInputElement).value || null);
+            onClose();
+          }
+          if (e.key === "Escape") onClose();
+        }}
+        className="max-w-[180px]"
       />
-    </svg>
+      {value && (
+        <button
+          type="button"
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => {
+            onSave(null);
+            onClose();
+          }}
+          className="text-xs text-muted hover:text-foreground"
+        >
+          Clear
+        </button>
+      )}
+    </div>
   );
 }
 
-function PersonIcon() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden>
-      <circle cx="7" cy="5" r="2.5" stroke="currentColor" strokeWidth="1.2" />
-      <path
-        d="M2.5 12.5c0-2.5 2-4 4.5-4s4.5 1.5 4.5 4"
-        stroke="currentColor"
-        strokeWidth="1.2"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
+function DescriptionEditor({
+  value,
+  onSave,
+  onClose,
+}: {
+  value: string;
+  onSave: (description: string) => void;
+  onClose: () => void;
+}) {
+  const textareaRef = useAutoFocus<HTMLTextAreaElement>();
+  const [draft, setDraft] = useState(value);
 
-function CalendarIcon() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden>
-      <rect
-        x="2"
-        y="3"
-        width="10"
-        height="9"
-        rx="1"
-        stroke="currentColor"
-        strokeWidth="1.2"
-      />
-      <path d="M2 6h10M5 1.5V4M9 1.5V4" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
-    </svg>
-  );
-}
+  function commit() {
+    onSave(draft);
+    onClose();
+  }
 
-function PaperclipIcon() {
   return (
-    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden>
-      <path
-        d="M8.5 2.5l-4 4a2 2 0 102.8 2.8l4.5-4.5a3 3 0 00-4.2-4.2l-5 5a4.5 4.5 0 006.4 6.4l4.5-4.5"
-        stroke="currentColor"
-        strokeWidth="1.2"
-        strokeLinecap="round"
-      />
-    </svg>
+    <PropertyTextarea
+      ref={textareaRef}
+      rows={3}
+      value={draft}
+      onChange={(e) => setDraft(e.target.value)}
+      onBlur={commit}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") onClose();
+        if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) commit();
+      }}
+      placeholder="Add a description..."
+    />
   );
 }

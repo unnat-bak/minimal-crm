@@ -59,14 +59,15 @@ export function Sheet({ open, onClose, onExited, children }: SheetProps) {
         type="button"
         aria-label="Close panel"
         onClick={onClose}
-        className="absolute inset-0 bg-black/20 motion-reduce:transition-none"
+        className="absolute inset-0 motion-reduce:transition-none"
         style={{
+          backgroundColor: "var(--overlay)",
           opacity: visible ? 1 : 0,
           transition: `opacity ${PANEL_DURATION_MS}ms cubic-bezier(0.16, 1, 0.3, 1)`,
         }}
       />
       <div
-        className="relative z-10 flex h-full w-full max-w-[720px] flex-col overflow-hidden bg-background shadow-xl motion-reduce:transition-none"
+        className="relative z-10 flex h-full w-full max-w-full flex-col overflow-hidden bg-background shadow-xl motion-reduce:transition-none md:max-w-[720px]"
         style={{
           transform: visible ? "translateX(0)" : "translateX(100%)",
           transition: `transform ${PANEL_DURATION_MS}ms cubic-bezier(0.16, 1, 0.3, 1)`,
