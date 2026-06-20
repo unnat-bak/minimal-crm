@@ -46,7 +46,7 @@ export function OpportunityTabs({
     <div>
       <div
         ref={tabListRef}
-        className="relative flex gap-6 border-b border-border px-6"
+        className="relative flex gap-4 overflow-x-auto border-b border-border px-4 sm:gap-6 sm:px-6"
       >
         {tabs.map((tab) => (
           <button
@@ -56,7 +56,7 @@ export function OpportunityTabs({
             }}
             type="button"
             onClick={() => onTabChange(tab.id)}
-            className={`relative pb-3 text-sm transition-colors duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+            className={`relative shrink-0 whitespace-nowrap pb-3 text-sm transition-colors duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
               activeTab === tab.id
                 ? "font-medium text-foreground"
                 : "text-muted-foreground hover:text-muted"
@@ -75,7 +75,7 @@ export function OpportunityTabs({
           }}
         />
       </div>
-      <div key={activeTab} className="animate-tab-content-enter px-6 py-5 motion-reduce:animate-none">
+      <div key={activeTab} className="animate-tab-content-enter px-4 py-5 motion-reduce:animate-none sm:px-6">
         {children}
       </div>
     </div>

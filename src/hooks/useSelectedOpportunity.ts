@@ -2,13 +2,7 @@
 
 import { useCallback, useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import {
-  getOpportunityAtIndex,
-  getOpportunityById,
-  getOpportunityCount,
-  getOpportunityIndex,
-} from "@/lib/opportunities";
-import type { Opportunity } from "@/lib/types";
+import { useOpportunities } from "@/contexts/OpportunitiesContext";
 
 const OPPORTUNITIES_PATH = "/opportunities";
 
@@ -16,14 +10,20 @@ export function useSelectedOpportunity() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const selectedId = searchParams.get("id");
+  const {
+    opportunities,
+    getOpportunityById,
+    getOpportunityIndex,
+    getOpportunityAtIndex,
+  } = useOpportunities();
 
-  const opportunity: Opportunity | undefined = useMemo(
+  const opportunity = useMemo(
     () => (selectedId ? getOpportunityById(selectedId) : undefined),
-    [selectedId],
+    [selectedId, getOpportunityById, opportunities],
   );
 
   const index = selectedId ? getOpportunityIndex(selectedId) : -1;
-  const total = getOpportunityCount();
+  const total = opportunities.length;
   const isOpen = Boolean(opportunity);
 
   const setSelectedId = useCallback(
@@ -57,13 +57,13 @@ export function useSelectedOpportunity() {
     if (index <= 0) return;
     const prev = getOpportunityAtIndex(index - 1);
     if (prev) setSelectedId(prev.id);
-  }, [index, setSelectedId]);
+  }, [index, setSelectedId, getOpportunityAtIndex]);
 
   const goToNext = useCallback(() => {
     if (index < 0 || index >= total - 1) return;
     const next = getOpportunityAtIndex(index + 1);
     if (next) setSelectedId(next.id);
-  }, [index, total, setSelectedId]);
+  }, [index, total, setSelectedId, getOpportunityAtIndex]);
 
   return {
     opportunity,

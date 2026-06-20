@@ -19,9 +19,9 @@ export function OpportunityTopBar({
   onNext,
 }: OpportunityTopBarProps) {
   return (
-    <div className="flex items-center justify-between border-b border-border px-5 py-3">
-      <div className="flex items-center gap-3 text-sm text-muted">
-        <SparkleIcon />
+    <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-3 sm:px-5">
+      <div className="flex min-w-0 items-center gap-2 text-sm text-muted sm:gap-3">
+        <SparkleIcon className="hidden sm:block" />
         <div className="flex items-center gap-1">
           <Button
             variant="ghost"
@@ -42,12 +42,12 @@ export function OpportunityTopBar({
             <ChevronDownIcon />
           </Button>
         </div>
-        <span className="text-xs text-muted-foreground">
+        <span className="truncate text-xs text-muted-foreground">
           {padIndex(index)} of {padIndex(total - 1)} pages
         </span>
       </div>
-      <div className="flex items-center gap-2">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-border px-2.5 py-1 text-xs text-muted">
+      <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+        <span className="hidden items-center gap-1.5 rounded-full border border-border px-2.5 py-1 text-xs text-muted sm:inline-flex">
           <CloudCheckIcon />
           Saved 1 min ago
         </span>
@@ -65,9 +65,9 @@ export function OpportunityTopBar({
   );
 }
 
-function SparkleIcon() {
+function SparkleIcon({ className }: { className?: string }) {
   return (
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden>
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden className={className}>
       <path
         d="M8 1.5l1 3.5 3.5 1-3.5 1-1 3.5-1-3.5-3.5-1 3.5-1 1-3.5z"
         stroke="currentColor"

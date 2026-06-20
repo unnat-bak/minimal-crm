@@ -46,7 +46,7 @@ function hoursAgo(hours: number): Date {
   return d;
 }
 
-export const opportunities: Opportunity[] = [
+export const initialOpportunities: Opportunity[] = [
   {
     id: "opp-299",
     title: "New Claude",
@@ -271,3 +271,5 @@ export const opportunities: Opportunity[] = [
     activities: [],
   },
 ];
+
+export const teamMembers: Person[] = Object.values(people);
